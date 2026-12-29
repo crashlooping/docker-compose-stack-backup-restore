@@ -3,11 +3,31 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"testing"
 
 	"github.com/crashlooping/docker-compose-stack-backup-restore/internal/archive"
 	"github.com/crashlooping/docker-compose-stack-backup-restore/internal/docker"
 )
+
+func TestBuildVersion(t *testing.T) {
+	module := &debug.BuildInfo{Main: debug.Module{Version: "v1.2.3"}}
+	for _, tt := range []struct {
+		override string
+		info     *debug.BuildInfo
+		want     string
+	}{
+		{"v2.0.0", module, "v2.0.0"},
+		{"", module, "v1.2.3"},
+		{"", &debug.BuildInfo{Main: debug.Module{Version: "(devel)"}}, "dev"},
+		{"", &debug.BuildInfo{}, "dev"},
+		{"", nil, "dev"},
+	} {
+		if got := buildVersion(tt.override, tt.info); got != tt.want {
+			t.Errorf("buildVersion(%q, %v) = %q, want %q", tt.override, tt.info, got, tt.want)
+		}
+	}
+}
 
 func TestFindComposeFile(t *testing.T) {
 	dir := t.TempDir()
