@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -14,7 +15,26 @@ import (
 	"github.com/goccy/go-yaml"
 )
 
+// Release builds can override the module version with -ldflags "-X main.version=...".
+var version string
+
+func buildVersion(override string, info *debug.BuildInfo) string {
+	if override != "" {
+		return override
+	}
+	if info != nil && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		return info.Main.Version
+	}
+	return "dev"
+}
+
 func main() {
+	if len(os.Args) > 1 && (os.Args[1] == "--version" || os.Args[1] == "version") {
+		info, _ := debug.ReadBuildInfo()
+		fmt.Println("dcsbr", buildVersion(version, info))
+		return
+	}
+
 	if len(os.Args) == 1 || os.Args[1] == "--help" || os.Args[1] == "-h" {
 		fmt.Println(`docker-compose-stack-backup-restore
 
@@ -33,6 +53,7 @@ Usage:
     Print and verify the config.yaml file, masking the password field.
 
 Options:
+  --version    Show the build version (also: dcsbr.exe version).
   --help, -h   Show this help message.
 
 Supported formats: tar.gz, zip, zst (Zstandard multithreaded compression)

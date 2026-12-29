@@ -79,6 +79,14 @@ You can adjust the config at any time to add/remove stacks, change backup format
 
 ### 3️⃣ CLI Commands
 
+- **Version:** Run `dcsbr.exe --version` or `dcsbr.exe version` without a configuration file.
+  The command prints the Go module version or `dev` for an unversioned build.
+  To specify a release version at build time:
+
+  ```sh
+  go build -ldflags "-X main.version=v1.2.3" -o dcsbr.exe ./cmd/dcsbr
+  ```
+
 - **Backup:**
 
   ```sh
